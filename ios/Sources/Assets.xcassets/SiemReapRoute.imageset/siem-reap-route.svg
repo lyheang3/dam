@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 256" role="img" aria-labelledby="title desc">
+  <title id="title">Siem Reap at dawn</title>
+  <desc id="desc">Temple towers and palm trees mirrored in water beneath a cyan sky, with a winding route in the foreground.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2=".85">
+      <stop stop-color="#101d42"/>
+      <stop offset=".55" stop-color="#203b73"/>
+      <stop offset="1" stop-color="#4495aa"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#468b9b"/>
+      <stop offset="1" stop-color="#112445"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#101d42"/>
+      <stop offset=".72" stop-color="#101d42" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#97f5f1" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#79cfe6" stop-opacity="0"/>
+    </radialGradient>
+    <path id="tower" d="M-27 0v-10h5v-9h4v-13h4v-12h4v-9h3v-8h4v-8h2v-6h2v6h2v8h4v8h3v9h4v12h4v13h4v9h5V0Z"/>
+    <path id="palm" d="M0 0c1-13 3-23 7-36-4 4-8 8-17 9 4-6 10-10 16-12-7 0-13-2-17-6 7-1 13 1 18 4-4-6-5-11-3-15 4 4 6 8 7 13 5-8 11-9 17-8-4 4-9 7-15 10 6-1 13 1 18 6-8 1-14-1-20-4 0 13-3 26-4 39Z"/>
+    <g id="temple">
+      <path d="M354 160h250v-9h-10v-7h-15v-10h-12v-8h-29v8H428v-8h-34v8h-13v10h-16v7h-11Z"/>
+      <use href="#tower" transform="translate(402 145) scale(.58 .68)"/>
+      <use href="#tower" transform="translate(437 143) scale(.83 .94)"/>
+      <use href="#tower" transform="translate(483 141) scale(1.03 1.22)"/>
+      <use href="#tower" transform="translate(530 143) scale(.83 .94)"/>
+      <use href="#tower" transform="translate(564 145) scale(.58 .68)"/>
+      <path d="M343 160h270v4H343z"/>
+    </g>
+    <clipPath id="waterline"><path d="M0 164h672v92H0z"/></clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h672v256H0z"/>
+  <ellipse cx="508" cy="93" rx="161" ry="113" fill="url(#glow)"/>
+  <circle cx="514" cy="89" r="57" fill="#afedf0" opacity=".18"/>
+  <circle cx="514" cy="89" r="44" fill="#c3faf0" opacity=".81"/>
+  <path d="M280 65h94m14 0h33m139 34h75m10 0h16M312 100h68m193-57h51" fill="none" stroke="#b2ecf0" stroke-linecap="round" opacity=".31"/>
+  <path d="M0 151c98 5 143-23 215-15 63 9 83-14 129-6 23 4 44 14 67 13 76-2 139-27 261-10v32H0Z" fill="#244d6b"/>
+  <path d="M0 158c153-34 183 7 261-9 58-12 67 1 102 7 89 10 178-22 309-4v12H0Z" fill="#203d5b"/>
+  <path fill="url(#water)" d="M0 164h672v92H0z"/>
+  <g clip-path="url(#waterline)" fill="#142c4d" opacity=".43">
+    <use href="#temple" transform="translate(0 268) scale(1 -.65)"/>
+    <use href="#palm" transform="translate(606 166) scale(1.13 -.72)"/>
+  </g>
+  <use href="#temple" fill="#152546"/>
+  <path d="M370 153h219m-202-10h31m4 0h28m17 0h32m18 0h26m8 0h23m-93-34h5m-10 9h15m-22 11h29" fill="none" stroke="#7fc0cc" stroke-linecap="round" opacity=".35"/>
+  <path d="M0 162c49 5 96-8 153-6 79 2 151 10 198 4 76 12 190 5 256 1 21-3 45-4 65-3v9H0Z" fill="#142744"/>
+  <g fill="#142744">
+    <use href="#palm" transform="translate(607 163) scale(1.13)"/>
+    <use href="#palm" transform="translate(647 161) scale(-.73 .75)"/>
+    <use href="#palm" transform="translate(338 161) scale(-.6 .6)"/>
+  </g>
+  <path d="M255 182h118m21 0h69m71 0h125m-287 15h111m29 0h51m24 0h59m-298 19h126m33 0h114m-183 16h116m20 0h99" fill="none" stroke="#8dc9d9" stroke-linecap="round" opacity=".35"/>
+  <path fill="url(#shade)" d="M0 0h672v256H0z"/>
+  <path d="M346 228c44-5 57-32 100-25 35 5 37 17 68 11 37-8 68-33 112-31" fill="none" stroke="#88eff3" stroke-dasharray="3 5" stroke-linecap="round" stroke-width="1.4" opacity=".7"/>
+  <g fill="#1e3e5f" stroke="#a0f7fb" stroke-width="1.5">
+    <circle cx="346" cy="228" r="3.5"/>
+    <circle cx="507" cy="215" r="3.5"/>
+    <circle cx="626" cy="183" r="4.5"/>
+  </g>
+</svg>

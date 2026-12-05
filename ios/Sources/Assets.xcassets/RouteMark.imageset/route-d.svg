@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Damnaer Route D</title>
+  <rect width="1024" height="1024" rx="226" fill="#0066FF"/>
+  <path d="M284 630V375C284 321 320 279 375 279H473C633 279 746 370 746 507C746 649 631 745 472 745H427" fill="none" stroke="#FFFFFF" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="284" cy="745" r="39" fill="#FFFFFF"/>
+</svg>

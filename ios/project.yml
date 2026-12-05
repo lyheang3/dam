@@ -1,0 +1,34 @@
+name: Damnaer
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Damnaer:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.lyheang.damnaer
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Damnaer
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+  DamnaerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Damnaer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.lyheang.damnaer.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Damnaer:
+    build:
+      targets:
+        Damnaer: all
+    test:
+      targets: [DamnaerUITests]
