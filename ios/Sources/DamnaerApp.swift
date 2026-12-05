@@ -16,11 +16,16 @@ struct TripView: View {
     @State private var showingDiscover = false
     @FocusState private var editingBudget: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var waypointSize: CGFloat = 24
     @ScaledMetric(relativeTo: .body) private var budgetWidth: CGFloat = 48
 
     private let actionBlue = Color(red: 0, green: 0.31, blue: 0.82)
     private let supportingText = Color.primary.opacity(0.76)
+
+    private var itineraryAnimation: Animation? {
+        reduceMotion ? nil : .easeOut(duration: 0.24)
+    }
 
     private var changedPlan: Bool {
         guard let trip else { return false }
@@ -43,6 +48,7 @@ struct TripView: View {
                             .accessibilityIdentifier("plan-error")
                     } else if let trip {
                         result(for: trip)
+                            .transition(reduceMotion ? .identity : .offset(y: 12).combined(with: .opacity))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -56,14 +62,14 @@ struct TripView: View {
             .tint(actionBlue)
             .sheet(isPresented: $showingDiscover) {
                 DiscoverView(cap: validBudget, trip: error == nil && !changedPlan ? trip : nil) { stop in
-                    if let updated = trip?.adding(stop) { trip = updated }
+                    if let updated = trip?.adding(stop) {
+                        withAnimation(itineraryAnimation) { trip = updated }
+                    }
                 }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Discover") { showingDiscover = true }
-                        .accessibilityIdentifier("discover")
-                }
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 8) {
                         Image("RouteMark")
@@ -88,11 +94,20 @@ struct TripView: View {
     }
 
     private var tripHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Siem Reap").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-            Text("\(Trip.availableMinutes / 60) hours available").font(.subheadline)
+        let headerLayout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))
+
+        return headerLayout {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Siem Reap").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text("\(Trip.availableMinutes / 60) hours available").font(.subheadline)
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            discoverButton
         }
-        .foregroundStyle(.white)
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
         .background {
@@ -108,6 +123,29 @@ struct TripView: View {
         }
         .background(Color(red: 0.06, green: 0.11, blue: 0.26))
         .clipShape(.rect(cornerRadius: 16))
+    }
+
+    @ViewBuilder
+    private var discoverButton: some View {
+        let button = Button {
+            editingBudget = false
+            showingDiscover = true
+        } label: {
+            Label("Discover", systemImage: "safari")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 12)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .accessibilityIdentifier("discover")
+
+        if #available(iOS 26.0, *) {
+            button.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            button.background(.regularMaterial, in: .capsule)
+        }
     }
 
     private var settings: some View {
@@ -237,7 +275,10 @@ struct TripView: View {
     private func metric(_ label: String, _ value: String, id: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(supportingText)
-            Text(value).font(.title3.bold()).monospacedDigit().accessibilityIdentifier(id)
+            Text(value)
+                .font(.title3.bold()).monospacedDigit()
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .accessibilityIdentifier(id)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -252,16 +293,18 @@ struct TripView: View {
             error = "No sample route fits this budget. Try a higher cap."
             return
         }
-        if let trip, trip.interest == next.interest {
-            if trip.cap != next.cap { before = trip }
-            if let extra = trip.extraStop {
-                next = next.adding(extra) ?? next
+        withAnimation(itineraryAnimation) {
+            if let trip, trip.interest == next.interest {
+                if trip.cap != next.cap { before = trip }
+                if let extra = trip.extraStop {
+                    next = next.adding(extra) ?? next
+                }
+            } else {
+                before = nil
             }
-        } else {
-            before = nil
+            trip = next
+            error = nil
         }
-        trip = next
-        error = nil
     }
 
     private var validBudget: Int? {

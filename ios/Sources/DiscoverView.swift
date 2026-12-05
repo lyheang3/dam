@@ -101,7 +101,7 @@ struct DiscoverView: View {
             .navigationTitle("Discover")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Close") { dismiss() }
                 }
             }
         }
