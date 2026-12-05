@@ -99,6 +99,7 @@ struct DiscoverView: View {
                 }
             }
             .navigationTitle("Discover")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
