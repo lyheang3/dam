@@ -35,6 +35,16 @@ struct Trip {
     var total: Int { stops.reduce(0) { $0 + $1.cents } }
     var minutes: Int { stops.reduce(0) { $0 + $1.minutes } }
 
+    var extraStop: Stop? { stops.dropFirst(3).first }
+
+    func adding(_ stop: Stop) -> Trip? {
+        guard extraStop == nil, !stops.contains(stop),
+              total + stop.cents <= cap * 100, minutes + stop.minutes <= Self.availableMinutes else {
+            return nil
+        }
+        return Trip(cap: cap, interest: interest, stops: stops + [stop])
+    }
+
     static func plan(cap: Int, interest: Interest) -> Trip? {
         let market = Stop("Old Market walk", 75, 350)
         let river = Stop("Siem Reap River", 60, 0)

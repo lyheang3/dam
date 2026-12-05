@@ -13,118 +13,230 @@ struct TripView: View {
     @State private var trip: Trip?
     @State private var before: Trip?
     @State private var error: String?
+    @State private var showingDiscover = false
     @FocusState private var editingBudget: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .caption) private var waypointSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .body) private var budgetWidth: CGFloat = 48
+
+    private let actionBlue = Color(red: 0, green: 0.31, blue: 0.82)
+    private let supportingText = Color.primary.opacity(0.76)
 
     private var changedPlan: Bool {
         guard let trip else { return false }
-        return Int(budget) != trip.cap || interest != trip.interest
+        return validBudget != trip.cap || interest != trip.interest
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Siem Reap").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                        Text("5 hours available").foregroundStyle(.secondary)
-                    }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Budget cap").font(.headline)
-                            Spacer()
-                            Text("$").foregroundStyle(.secondary)
-                            TextField("30", text: $budget)
-                                .keyboardType(.numberPad)
-                                .multilineTextAlignment(.trailing)
-                                .focused($editingBudget)
-                                .accessibilityLabel("Budget cap in dollars")
-                                .accessibilityIdentifier("budget")
-                                .frame(minWidth: 50, minHeight: 44)
-                            if editingBudget && !budget.isEmpty {
-                                Button {
-                                    budget = ""
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                                        .frame(width: 44, height: 44)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("Clear budget")
-                            }
-                        }
-                        Divider()
-                        Picker("Interest", selection: $interest) {
-                            ForEach(Interest.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                    }
-
-                    Button(action: makePlan) {
-                        Text(trip == nil ? "Plan my trip" : "Update plan")
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("plan")
+                VStack(alignment: .leading, spacing: 16) {
+                    tripHeader
+                    settings
 
                     if let error {
-                        Text(error).foregroundStyle(.primary).accessibilityIdentifier("plan-error")
+                        Text(error)
+                            .font(.subheadline.weight(.medium))
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.red.opacity(0.1), in: .rect(cornerRadius: 12))
+                            .accessibilityIdentifier("plan-error")
                     } else if let trip {
                         result(for: trip)
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
+            .background(Color(uiColor: .systemGroupedBackground))
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Damnaer")
             .navigationBarTitleDisplayMode(.inline)
-            .tint(Color(red: 0.03, green: 0.35, blue: 0.51))
+            .tint(actionBlue)
+            .sheet(isPresented: $showingDiscover) {
+                DiscoverView(cap: validBudget, trip: error == nil && !changedPlan ? trip : nil) { stop in
+                    if let updated = trip?.adding(stop) { trip = updated }
+                }
+            }
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Discover") { showingDiscover = true }
+                        .accessibilityIdentifier("discover")
+                }
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 8) {
+                        Image("RouteMark")
+                            .resizable().scaledToFit().frame(width: 30, height: 30)
+                            .accessibilityHidden(true)
+                        Text("Damnaer").font(.headline)
+                    }
+                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Done") { editingBudget = false }
+                    Button(trip == nil ? "Done" : "Apply") {
+                        if trip == nil {
+                            editingBudget = false
+                        } else {
+                            makePlan()
+                        }
+                    }
+                    .accessibilityIdentifier("finish-budget")
                 }
             }
         }
     }
 
+    private var tripHeader: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Siem Reap").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+            Text("\(Trip.availableMinutes / 60) hours available").font(.subheadline)
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+        .background {
+            GeometryReader { bounds in
+                Image("SiemReapRoute")
+                    .resizable().scaledToFill()
+                    .frame(width: max(0, bounds.size.width), height: max(0, bounds.size.height))
+                    .overlay {
+                        LinearGradient(colors: [.black.opacity(0.36), .clear], startPoint: .leading, endPoint: .trailing)
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
+        .background(Color(red: 0.06, green: 0.11, blue: 0.26))
+        .clipShape(.rect(cornerRadius: 16))
+    }
+
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+                Text("Budget cap").font(.headline)
+                Spacer(minLength: 8)
+                HStack(spacing: 2) {
+                    Text("$").foregroundStyle(supportingText).accessibilityHidden(true)
+                    TextField("30", text: $budget)
+                        .keyboardType(.numberPad)
+                        .focused($editingBudget)
+                        .monospacedDigit()
+                        .accessibilityLabel("Budget cap in dollars")
+                        .accessibilityIdentifier("budget")
+                        .frame(width: budgetWidth)
+                        .frame(minHeight: 44)
+                }
+                .padding(.horizontal, 9)
+                .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 8))
+                if editingBudget && !budget.isEmpty {
+                    Button {
+                        budget = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear budget")
+                }
+            }
+            Divider()
+            let interestPicker = Picker("Main interest", selection: $interest) {
+                ForEach(Interest.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            if typeSize.isAccessibilitySize {
+                interestPicker.pickerStyle(.menu)
+            } else {
+                interestPicker.pickerStyle(.segmented)
+            }
+
+            Button(action: makePlan) {
+                Text(trip == nil ? "Plan my trip" : "Update plan")
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .accessibilityIdentifier("plan")
+        }
+        .padding(14)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+    }
+
     private func result(for trip: Trip) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let metricLayout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+
+        return VStack(alignment: .leading, spacing: 12) {
             Text(changedPlan ? "Previous plan" : "Your itinerary")
                 .font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            HStack(alignment: .top, spacing: 16) {
-                metric("Estimate", usd(trip.total), id: "estimate")
-                metric("Time", duration(trip.minutes), id: "time")
-                metric("Cap", usd(trip.cap * 100), id: "cap")
+            metricLayout {
+                metric("Budget cap", usd(trip.cap * 100), id: "cap")
+                metric("Estimated total", usd(trip.total), id: "estimate")
+                metric("Est. duration", duration(trip.minutes), id: "time")
             }
+            .padding(12)
+            .background(actionBlue.opacity(0.09), in: .rect(cornerRadius: 12))
+
             if let before {
                 Text("\(usd(before.total)) → \(usd(trip.total)) estimated")
-                    .font(.headline).accessibilityIdentifier("comparison")
-                if before.stops[1] != trip.stops[1] {
-                    Text("Swapped \(before.stops[1].name) for \(trip.stops[1].name) to fit the cap.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .accessibilityIdentifier("comparison")
+                if let extra = before.extraStop, trip.extraStop == nil {
+                    Text("\(extra.name) removed to fit the limits.")
+                        .font(.footnote).foregroundStyle(supportingText)
+                }
+            }
+            Text("Day 1").font(.headline).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(trip.stops.enumerated()), id: \.element.id) { index, stop in
+                    stopRow(stop, order: index + 1, isLast: index == trip.stops.count - 1)
+                }
+            }
+            Text("Sample estimates").font(.footnote).foregroundStyle(supportingText)
+        }
+        .padding(14)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+    }
+
+    private func stopRow(_ stop: Stop, order: Int, isLast: Bool) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("\(order)")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: waypointSize, height: waypointSize)
+                .background(actionBlue, in: .circle)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(stop.name).font(.subheadline.weight(.semibold))
+                Text("\(duration(stop.minutes)) · \(stop.cents == 0 ? "Free" : usd(stop.cents))")
+                    .font(.subheadline).monospacedDigit().foregroundStyle(supportingText)
+                if order == 2, let before, before.stops[1] != stop {
+                    let reason = "Replaces \(before.stops[1].name) to fit the cap."
+                    Text(reason)
+                        .font(.footnote).foregroundStyle(supportingText)
+                        .accessibilityLabel("\(stop.name). \(reason)")
                         .accessibilityIdentifier("swap")
                 }
             }
-            ForEach(trip.stops) { stop in
-                Divider()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(stop.name).font(.headline)
-                    Spacer(minLength: 12)
-                    Text("\(duration(stop.minutes)) · \(usd(stop.cents))")
-                        .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+            .padding(.bottom, isLast ? 0 : 10)
+        }
+        .background(alignment: .topLeading) {
+            if !isLast {
+                Rectangle()
+                    .fill(actionBlue.opacity(0.32))
+                    .frame(width: 2)
+                    .padding(.leading, (waypointSize - 2) / 2)
+                    .padding(.top, waypointSize / 2)
+                    .accessibilityHidden(true)
             }
-            Text("Sample estimates").font(.footnote).foregroundStyle(.secondary)
         }
     }
 
     private func metric(_ label: String, _ value: String, id: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(label).font(.caption).foregroundStyle(supportingText)
             Text(value).font(.title3.bold()).monospacedDigit().accessibilityIdentifier(id)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,20 +244,30 @@ struct TripView: View {
 
     private func makePlan() {
         editingBudget = false
-        guard let cap = Int(budget.trimmingCharacters(in: .whitespaces)), (0...500).contains(cap) else {
+        guard let cap = validBudget else {
             error = "Enter a whole-dollar cap from $0 to $500."
             return
         }
-        guard let next = Trip.plan(cap: cap, interest: interest) else {
+        guard var next = Trip.plan(cap: cap, interest: interest) else {
             error = "No sample route fits this budget. Try a higher cap."
             return
         }
         if let trip, trip.interest == next.interest {
             if trip.cap != next.cap { before = trip }
+            if let extra = trip.extraStop {
+                next = next.adding(extra) ?? next
+            }
         } else {
             before = nil
         }
         trip = next
         error = nil
+    }
+
+    private var validBudget: Int? {
+        guard let cap = Int(budget.trimmingCharacters(in: .whitespaces)), (0...500).contains(cap) else {
+            return nil
+        }
+        return cap
     }
 }

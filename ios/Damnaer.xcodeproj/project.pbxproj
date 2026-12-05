@@ -11,6 +11,7 @@
 		739F165E25BC7E62E2099ADB /* DamnaerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F8006FF03468B786FB66295 /* DamnaerUITests.swift */; };
 		869383E5C0253B5956BB8888 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2DD3E789B6C90F8D5427079 /* Assets.xcassets */; };
 		995EC92BBAAAA3E734A774EB /* Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FADA6C2335D8E75A68B3EC9 /* Planner.swift */; };
+		A8369904C003206BEDDB432E /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0841E8F8C03AB42667B0475 /* DiscoverView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,6 +31,7 @@
 		7F8006FF03468B786FB66295 /* DamnaerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamnaerUITests.swift; sourceTree = "<group>"; };
 		B2DD3E789B6C90F8D5427079 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E4BE175FDD9743EB4608AF4E /* DamnaerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DamnaerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0841E8F8C03AB42667B0475 /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -64,6 +66,7 @@
 			children = (
 				B2DD3E789B6C90F8D5427079 /* Assets.xcassets */,
 				00BE97A8AC994900A1753C9E /* DamnaerApp.swift */,
+				F0841E8F8C03AB42667B0475 /* DiscoverView.swift */,
 				6FADA6C2335D8E75A68B3EC9 /* Planner.swift */,
 			);
 			path = Sources;
@@ -167,6 +170,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				66B8911C932623B1E7E7B026 /* DamnaerApp.swift in Sources */,
+				A8369904C003206BEDDB432E /* DiscoverView.swift in Sources */,
 				995EC92BBAAAA3E734A774EB /* Planner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

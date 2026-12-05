@@ -2,6 +2,25 @@ import XCTest
 
 final class DamnaerUITests: XCTestCase {
     @MainActor
+    func testDiscoverAddsOnlyAffordableStop() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["plan"].tap()
+        setBudget("10", in: app)
+        app.buttons["discover"].tap()
+        XCTAssertFalse(app.staticTexts["Garden Coffee Corner"].exists)
+        XCTAssertTrue(app.staticTexts["Riverside Iced Coffee"].exists)
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "Damnaer Discover fits the budget"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+        app.buttons["add-Riverside Iced Coffee"].tap()
+        XCTAssertTrue(app.staticTexts["estimate"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["estimate"].label, "$10")
+        XCTAssertEqual(app.staticTexts["time"].label, "4h 10m")
+    }
+
+    @MainActor
     func testBudgetChangeAndNoFit() {
         let app = XCUIApplication()
         app.launch()
@@ -17,8 +36,11 @@ final class DamnaerUITests: XCTestCase {
         evidence.lifetime = .keepAlways
         add(evidence)
         setBudget("0", in: app)
-        XCTAssertTrue(app.staticTexts["plan-error"].exists)
+        XCTAssertTrue(app.staticTexts["plan-error"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["estimate"].exists)
+        setBudget("10", in: app)
+        XCTAssertTrue(app.staticTexts["estimate"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["estimate"].label, "$8")
     }
 
     @MainActor
@@ -27,7 +49,8 @@ final class DamnaerUITests: XCTestCase {
         field.tap()
         app.buttons["Clear budget"].tap()
         field.typeText(value)
-        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
-        app.buttons["plan"].tap()
+        let finish = app.buttons["finish-budget"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 3))
+        finish.tap()
     }
 }
