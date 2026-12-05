@@ -80,7 +80,7 @@ struct TripView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Damnaer")
             .navigationBarTitleDisplayMode(.inline)
-            .tint(Color.teal)
+            .tint(Color(red: 0.03, green: 0.35, blue: 0.51))
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
